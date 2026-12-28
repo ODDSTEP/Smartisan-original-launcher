@@ -1,0 +1,8 @@
+{
+  "versionName": "1.2.24",
+  "versionCode": 101,
+  "sha256": "4f341115584e86e1b7cb374223ec2eeec3a6b99e8c2cef6dcf75639b02bda5af",
+  "downloadUrl": "https://github.com/ODDSTEP/Smartisan-original-launcher/releases/download/v1.2.24/SmartisanIconHub-1.2.24-coexist-23.apk",
+  "pageUrl": "https://github.com/ODDSTEP/Smartisan-original-launcher/releases/tag/v1.2.24",
+  "notes": "1. 图标详情页支持在页面内切换候选样式，基础信息、作者信息同步更新；\n2. 图标加载改为本地缓存优先 + 多镜像并发竞速，修复加载缓慢；\n3. 匹配上下文本地持久化，修复可选样式列表被清空；\n4. 我的页面新增「日志记录」：运行日志默认开启、详细记录，支持打包 ZIP 分享并自动填写预填的反馈邮箱；\n5. 检查更新接入 ODDSTEP/Smartisan-original-launcher GitHub Release；\n6. 修复闪退与若干图标包适配/刷新问题。"
+}
