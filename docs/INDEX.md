@@ -59,3 +59,12 @@
 - `clean_launcher/`、`clean_launcher_raw/`：原版干净参考。
 - `build/decompiled_theme_check/`：反编译参考缓存。
 - `E:\FANG\smartisan\smartisan-launcher-maintained`：设置页和兼容实现参考，不是当前构建源码。
+
+## Smartisan Icon 免费修改版（免费开源 App）
+
+- [修改版说明与构建信息](free-app/README.md)
+- [版本更新日志](free-app/CHANGELOG.md)
+- [合法性说明与免责声明](free-app/LEGAL.md)
+- [检查更新与发布流程](free-app/UPDATE_CHECK.md)
+- [辅助源码存档](free-app/source/)
+- [检查更新清单 update.json](../update.json)
