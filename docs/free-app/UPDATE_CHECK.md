@@ -15,7 +15,7 @@
    - `https://ghproxy.net/https://raw.githubusercontent.com/ODDSTEP/Smartisan-original-launcher/main/update.json`
    - `https://gh-proxy.com/https://raw.githubusercontent.com/ODDSTEP/Smartisan-original-launcher/main/update.json`
 
-版本按数字段逐段比较（`1.2.24 > 1.2.23`）：
+版本按数字段逐段比较（`1.2.25 > 1.2.24`）：
 
 - `latest <= current`：Toast「当前已是最新版本 v当前版本」；
 - `latest > current`：打开 `UpdateActivity`，展示版本号、更新说明，点击「立即下载更新」用浏览器打开下载地址（asset 的 `browser_download_url`/`downloadUrl`）；
@@ -25,11 +25,11 @@
 
 ```json
 {
-  "versionName": "1.2.24",
-  "versionCode": 101,
-  "sha256": "4f341115584e86e1b7cb374223ec2eeec3a6b99e8c2cef6dcf75639b02bda5af",
-  "downloadUrl": "https://github.com/ODDSTEP/Smartisan-original-launcher/releases/download/v1.2.24/SmartisanIconHub-1.2.24-coexist-23.apk",
-  "pageUrl": "https://github.com/ODDSTEP/Smartisan-original-launcher/releases/tag/v1.2.24",
+  "versionName": "1.2.25",
+  "versionCode": 102,
+  "sha256": "d2e818af1ed5b844cb3f5a6fc29ae9a710975147c5429822265e39457561ae0f",
+  "downloadUrl": "https://github.com/ODDSTEP/Smartisan-original-launcher/releases/download/v1.2.25/SmartisanIconHub-1.2.25-coexist-24.apk",
+  "pageUrl": "https://github.com/ODDSTEP/Smartisan-original-launcher/releases/tag/v1.2.25",
   "notes": "更新说明（支持换行）"
 }
 ```
