@@ -1,8 +1,8 @@
 {
-  "versionName": "1.2.25",
-  "versionCode": 102,
-  "sha256": "d2e818af1ed5b844cb3f5a6fc29ae9a710975147c5429822265e39457561ae0f",
-  "downloadUrl": "https://github.com/ODDSTEP/Smartisan-original-launcher/releases/download/v1.2.25/SmartisanIconHub-1.2.25-coexist-24.apk",
-  "pageUrl": "https://github.com/ODDSTEP/Smartisan-original-launcher/releases/tag/v1.2.25",
-  "notes": "1. 图标详情页候选样式切换保持候选栏不消失，选中项恢复原版选中框；\n2. 本地图标缓存新增腾讯云静态源优先与多线程并行下载，减少中断与等待；\n3. 适配申请、支持适配、点赞、投稿新样式、反馈问题、日志上传免登录接入云端，排行榜读取云端统计；\n4. 新增匿名设备标识与云端频率限制，防止异常设备大量刷数据；\n5. 后台登录、接口鉴权与限流加固；修复若干兼容问题。"
+  "versionName": "1.2.36",
+  "versionCode": 113,
+  "sha256": "9e126f9a1eaf9e95554798ce21b19903705dd171769b065d1174abd6cc75febb",
+  "downloadUrl": "https://github.com/ODDSTEP/Smartisan-original-launcher/releases/download/v1.2.36/SmartisanIconHub-1.2.36-coexist-35.apk",
+  "pageUrl": "https://github.com/ODDSTEP/Smartisan-original-launcher/releases/tag/v1.2.36",
+  "notes": "1. 「我的」页移除绿色「会员」徽章；\n2. 应用图标页样式列表选中红框与右上角勾角标同步；\n3. 图标详情页底部主按钮在图标已设为当前使用时同步显示「已设为…图标」状态；\n4. 生成图标包只打包每个应用当前选用的图标，不再打包备选分组/未适配原图等未使用图标；\n5. 修复已有图标包识别，重新生成时版本号自动在上次基础上 +1，重新生成更新包可正常安装；\n6. 修复 1.2.34 启动崩溃（o.bN VerifyError）及若干兼容问题。"
 }

@@ -1,10 +1,10 @@
 # Smartisan Icon · 免费开源修改版说明
 
 - **应用名**：Smartisan Icon（`com.oddstep.smartisaniconhub`）
-- **当前版本**：1.2.25（versionCode 102）
-- **安装包**：`SmartisanIconHub-1.2.25-coexist-24.apk`
+- **当前版本**：1.2.36（versionCode 113）
+- **安装包**：`SmartisanIconHub-1.2.36-coexist-35.apk`
 - **基线**：用户提供的压缩包内原版 APK 1.2.19（`com.smartisan.iconhub`，versionCode 96）
-- **下载**：[Releases v1.2.25](https://github.com/ODDSTEP/Smartisan-original-launcher/releases/tag/v1.2.25)
+- **下载**：[Releases v1.2.36](https://github.com/ODDSTEP/Smartisan-original-launcher/releases/tag/v1.2.36)
 - **检查更新清单**：[`update.json`](../../update.json)
 
 ## 修改原则
@@ -26,14 +26,14 @@
 | 图标加载 | 本地磁盘缓存（`online_icons_v2`）+ 内存 LruCache；多镜像（腾讯云静态托管优先、jsDelivr CDN 多节点、GitHub Raw、ghproxy、gh-proxy、gitmirror、statically、旧镜像兜底）并发竞速，超时 4s/6s，记住最快镜像；1.2.25 起 8 线程并行下载并自动重试失败项 |
 | 匹配上下文 | `IconPick` 将当前应用、候选图标列表、当前选用与是否使用原图持久化到 `iconhub_match_ctx_v1`，页面/进程重建后自动恢复，修复列表消失 |
 | 未适配应用 | 「未适配应用保留原图标（不套背景/不裁切）」强制开启并移除设置入口 |
-| 打包导出 | 每个应用只打包当前选中的 1 枚图标；修复生成卡死、未适配应用打包路径、图标包识别刷新、筛选数量变 0、左右图标点击错位等 |
+| 打包导出 | 每个应用只打包当前选中的 1 枚图标；1.2.36 仅打包当前选用图标（不再附加备选分组/未适配原图），修复已有图标包识别与版本号 +1，新包可正常生成并安装；修复生成卡死、未适配应用打包路径、图标包识别刷新、筛选数量变 0、左右图标点击错位等 |
 | 云端图标缓存 | `IconCache` 支持跳过已下载、`.part` 断点续传（Range）、200 回退整文件重下、连续失败退避、启动自动续传 |
 | 日志记录 | 「我的 → 网络诊断」上方新增「日志记录」二级页：记录运行日志开关（默认开启）、打包分享日志（ZIP，选择邮箱时自动作为附件并填写预填的反馈邮箱） |
 | 检查更新 | 「我的 → 检查更新」改为读取 `ODDSTEP/Smartisan-original-launcher` 的 GitHub Release 最新版本，并以 `update.json` 兜底；发现新版进入更新页跳转 GitHub 下载 |
 | 云端互动 | 适配申请、支持、点赞、投稿新样式、反馈问题、日志上传免登录提交到自建云端；排行榜与支持人数读取云端统计；未适配应用申请不再要求激活会员 |
 | 设备识别 | 每台设备生成匿名设备标识（系统标识不可逆摘要），随请求上报，用于区分不同设备的申请/点赞/投稿/反馈/日志；云端按设备计数并支持限制异常设备写入 |
 | 后台与接口安全 | 后台改为独立登录页 + Cookie 会话 + 失败限流；写接口白名单、请求体上限、IP 频率限制；数据库撤销匿名权限并开启 RLS；预算告警与 QPS 限流 |
-| 稳定性 | 修复 `o.p` 筛选切换、`o.f4` 关于页、图库点击等 `VerifyError`；升级 versionCode 至 102 |
+| 稳定性 | 修复 `o.p` 筛选切换、`o.f4` 关于页、图库点击、1.2.34 启动崩溃等 `VerifyError`；1.2.36 移除「我的」页绿色会员徽章，修复样式列表选中红框不同步、图标详情页底部按钮未同步「已设为」状态；升级 versionCode 至 113 |
 
 ## 新增代码（辅助类）
 
@@ -55,9 +55,9 @@
 ## 构建与签名
 
 - 工具链：`apktool 2.9.3`（反编译/回编译）、Android SDK build-tools 34.0.0（`zipalign`、`apksigner`、`d8`）、`javac 8`、`baksmali 3.0.9`。
-- 版本号位于 `decoded/apktool.yml`：`versionCode: 102`、`versionName: 1.2.25`。
-- 本仓库不包含签名密钥；Release 中的 APK 为 `coexist` 系列签名（证书 SHA-256 指纹 `926859d2f4569b4335c6778d40b55108dd10c9ff0f776be4db9ac90bb89c17b0`），与 1.2.19 ~ 1.2.24 修改版一致。
-- **覆盖安装**：已安装 1.2.19 ~ 1.2.24 修改版的设备可直接覆盖升级，无需卸载；原版 `com.smartisan.iconhub` 或其他签名版本需要先卸载再安装。
+- 版本号位于 `decoded/apktool.yml`：`versionCode: 113`、`versionName: 1.2.36`。
+- 本仓库不包含签名密钥；Release 中的 APK 为 `coexist` 系列签名（证书 SHA-256 指纹 `926859d2f4569b4335c6778d40b55108dd10c9ff0f776be4db9ac90bb89c17b0`），与 1.2.19 ~ 1.2.35 修改版一致。
+- **覆盖安装**：已安装 1.2.19 ~ 1.2.35 修改版的设备可直接覆盖升级，无需卸载；原版 `com.smartisan.iconhub` 或其他签名版本需要先卸载再安装。
 
 ## 已知边界
 
