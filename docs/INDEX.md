@@ -66,4 +66,5 @@
 - [版本更新日志](free-app/CHANGELOG.md)
 - [合法性说明与免责声明](free-app/LEGAL.md)
 - [检查更新与发布流程](free-app/UPDATE_CHECK.md)
+- [开发铁律与理解记忆](free-app/DEVELOPMENT_RULES_AND_MEMORY.md)
 - [检查更新清单 update.json](../update.json)
