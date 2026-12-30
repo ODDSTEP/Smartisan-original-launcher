@@ -258,7 +258,7 @@
 ## 十、当前版本与交付状态
 
 - App 最新：**v1.3.0（versionCode 141）** `<发布目录>/SmartisanIconHub-1.3.0-coexist-64.apk`（7,954,417 字节，签名指纹 `926859d2…`，SHA-256 `277ef1b4f2cefcdaea71f6f9858868293c912203865de02f20c15ab76591b08d`），已发布 GitHub Release v1.3.0 并同步 `update.json`、README、`docs/free-app/*`、开发铁律文档与开发数据仓库。
-- 服务器安全事件：2026-12-30 服务器被对方钻漏洞上传大量数据污染，目前服务器已关闭并部署安全措施，预计 **2027-01-28 之后**恢复；仅影响在线功能（在线图标库/在线作品、投稿与排行、适配申请、云端日志上传），本地功能不受影响。README 与 `docs/free-app/README.md` 开头已加服务公告。
+- 服务器安全事件：2026-12-30 服务器被盗版团伙钻漏洞，频繁传输数据并上传大量脏数据干扰服务器，目前服务器已关闭并部署安全措施，预计 **2027-01-28 之后**恢复；仅影响在线功能（在线图标库/在线作品、投稿与排行、适配申请、云端日志上传），本地功能不受影响。README 与 `docs/free-app/README.md` 开头已加服务公告。
 - v1.2.55–v1.2.63 修复要点：图标包索引与应用匹配磁盘缓存、头像裁剪/刷新、校验与启动稳定性、统一大小全量 512×512、保留源图原始分辨率、候选名称/包名/本地优先排序、首点不生效、安装后打包页状态刷新、历史生成包/临时目录自动清理（见第 32–40 条）。
   - v1.2.49 修复 v1.2.48 启动 VerifyError：`ON.p` 中 `:cond_c_clear` 用 `const/16 v20, 0x0` 让 v20 与 String 合并成 Object，改为 `const-string v9, ""; move-object/from16 v20, v9`（仍为 String，语义等价于无自定义 l）。教训：构造器/方法参数寄存器的 null 分支用 `const-string ""` 或 `move-object` 从已知 String 寄存器取，避免 `const/16` 影响引用类型推断。
   - v1.2.48：①头像换后页面不刷新（`LocalAvatar` 增加可观察版本 `NZ`，`url()` 拼入版本、保存成功 bump）；②详情页底部按钮不变成「已设为/置灰」（`ON.p` 自定义 l 强制写 sourceId、`EN` l 兜底、`isCurrentId` 按详情 pkg/act 匹配且只认 `wm.l`、`logSetIcon` 同步 `matchCurrent/matchUsingOriginal`）；③联系人重复条目（`EN` 去重从 component 改包名）、联系人候选混入电话图标（`catalog.json` 把 `com.android.contacts`/`com.huawei.contacts` 从 phone 移到联系人 + `PackStore` 联系人过滤）、名称按图标自身名称、灰字显示图标关联包名（`stylePackage`）、本地图标包徽章「本地」；④打包页只统计/列出实际改动应用（`localPackCount`/`packSignature`/`LocalPack` 只认 `wm.l` 且非 original）、`jK.b` 点击始终 `YK.i(true)` 真正重新生成并自动安装；⑤「图标投影」下方新增「统一图标大小」开关（`IconBake` 持久化 + `IconBake$UnifyRow` smali 卡片）；开启任一功能时 `LocalPack` 逐图标烘焙：投影按母版 alpha bbox 缩放 94% 居中 + 两层 BlurMaskFilter 阴影，统一大小只把主体占比 <90% 的放大到 94%，其余原字节拷贝。
@@ -434,6 +434,6 @@
     - 将版本号由 1.2.63(140) 升至 **1.3.0(141)**，产物 `<发布目录>/SmartisanIconHub-1.3.0-coexist-64.apk`（7,954,417 字节，sha256 `277ef1b4f2cefcdaea71f6f9858868293c912203865de02f20c15ab76591b08d`，签名指纹 `926859d2…`，`zipalign -p` 校验通过）。
     - GitHub 仓库 `ODDSTEP/Smartisan-original-launcher` 上一个 Release 停在 v1.2.36(113)，因此创建 Release **v1.3.0** 并上传 APK；更新日志按“基于 v1.2.36、累积 v1.2.37→v1.3.0 全部更新”撰写（界面/匹配/打包/安装/缓存/日志/稳定性），同时写入 `update.json.notes`、`docs/free-app/CHANGELOG.md`（逐版本 1.2.37–1.3.0 全部行）、README 与 `docs/free-app/README.md`。
     - 同步文档：README.md 下载/校验信息更新为 v1.3.0（141 / coexist-64 / sha256）；`docs/free-app/README.md`、`UPDATE_CHECK.md` 同步版本示例；新增 `docs/free-app/DEVELOPMENT_RULES_AND_MEMORY.md`（本铁律与理解记忆文档脱敏同步版，去掉本地绝对路径）；`docs/INDEX.md` 增加入口。
-    - 项目简介开头新增服务公告：服务器被对方钻漏洞上传大量数据污染，服务器已关闭并部署安全措施，预计 2027-01-28 之后恢复；仅影响在线功能，本地功能不受影响（README.md 与 docs/free-app/README.md 顶部）。
+    - 项目简介开头新增服务公告：服务器被盗版团伙钻漏洞，频繁传输数据并上传大量脏数据干扰服务器，服务器已关闭并部署安全措施，预计 2027-01-28 之后恢复；仅影响在线功能，本地功能不受影响（README.md 与 docs/free-app/README.md 顶部）。
     - 同步开发数据仓库 `ODDSTEP/Smartisan-original-launcher-dev-stats`：更新 `scripts/gen_stats.py` 的版本表/构建说明至 coexist-64 / 1.3.0，重算统计并推送。
     - 铁律：发布前核对 `update.json` 的 `versionName/versionCode/sha256/downloadUrl/pageUrl` 与 Release 资产一致；公开文档不得含本地路径/邮箱/token；GitHub Release 资产文件名与 `update.json` 下载 URL 必须逐字匹配。
