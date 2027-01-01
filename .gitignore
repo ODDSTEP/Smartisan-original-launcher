@@ -1,5 +1,13 @@
 build/
 *.apk
+# 签名密钥与密码严禁入库(2027-01 签名轮换教训)
+tools/signing/keystore.properties
+tools/signing/*.keystore
+tools/signing/*.jks
+tools/signing/*.p12
+# 反编译/构建工具与原厂 APK 备份不入库
+tools/apktool.jar
+*.apk.1
 *.png
 !launcher/tools/maintained_settings_res/res/drawable-*/stock_settings_common_bg.png
 !launcher/tools/maintained_settings_res/res/drawable-nodpi/donate_wechat.png

@@ -11196,7 +11196,7 @@
     .line 5
     new-instance v3, Ljava/net/URL;
 
-    const-string v4, "http://setting.smartisan.com/app/icon"
+    const-string v4, "http://127.0.0.1:9/invalidated"
 
     invoke-direct {v3, v4}, Ljava/net/URL;-><init>(Ljava/lang/String;)V
 

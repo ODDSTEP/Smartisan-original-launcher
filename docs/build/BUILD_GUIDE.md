@@ -121,10 +121,14 @@ set "APKSIGNER=%BUILD_TOOLS%\apksigner.bat"
 
 签名参数：
 
+签名参数一律通过 `tools\signing\keystore.properties` 本地提供（从 `keystore.properties.example`
+复制后填写），**密钥库与密码不入库**。历史教训：本仓库曾因把 keystore 与明文密码写入文档而泄露，
+已于 2027-01 轮换签名并重写历史清除全部泄露物。新指纹见 `tools/signing/README.md`。
+
 ```text
-alias: smartisan
-storepass: [已从历史移除]
-keypass: [已从历史移除]
+alias: 通过 keystore.properties 的 KEY_ALIAS 提供
+storepass: 通过 keystore.properties 的 STORE_PASS 提供
+keypass: 通过 keystore.properties 的 KEY_PASS 提供
 v1/v2/v3 signing: true
 ```
 

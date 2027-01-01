@@ -406,7 +406,7 @@
 
 .field public static final VERIFY_CONSTANTS:Z = false
 
-.field public static final VERSION_URL:Ljava/lang/String; = "http://setting.smartisan.com/app/icon"
+.field public static final VERSION_URL:Ljava/lang/String; = "http://127.0.0.1:9/invalidated"
 
 .field public static volatile VOICE_ASSIT_BY_MENU:I = 0x0
 

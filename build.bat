@@ -95,7 +95,7 @@ rem 2. Basic project paths
 rem ============================================================
 
 set "APKTOOL=%ROOT%tools\apktool.jar"
-set "KEYSTORE=%ROOT%tools\signing\release.keystore"
+set "KEYSTORE_PROPS=%ROOT%tools\signing\keystore.properties"
 set "OUT_DIR=%ROOT%build"
 set "MANIFEST_BIN=%ROOT%launcher\original\AndroidManifest.xml"
 
@@ -105,8 +105,17 @@ if not exist "%APKTOOL%" (
   exit /b 1
 )
 
+rem 签名参数一律从 keystore.properties 读取(该文件不入库), 禁止在本脚本硬编码密码
+if not exist "%KEYSTORE_PROPS%" (
+  echo [ERROR] tools\signing\keystore.properties not found!
+  echo Copy keystore.properties.example and fill in your local signing params.
+  exit /b 1
+)
+for /f "usebackq eol=# tokens=1,* delims==" %%a in ("%KEYSTORE_PROPS%") do set "%%a=%%b"
+set "KEYSTORE=%KEYSTORE_PATH%"
+if not exist "%KEYSTORE%" set "KEYSTORE=%ROOT%%KEYSTORE_PATH%"
 if not exist "%KEYSTORE%" (
-  echo [ERROR] release.keystore not found!
+  echo [ERROR] keystore file not found!
   echo Checked path: %KEYSTORE%
   exit /b 1
 )
@@ -544,9 +553,9 @@ if exist "%ZIPALIGN%" (
 if exist "%APKSIGNER%" (
   call "%APKSIGNER%" sign ^
     --ks "%KEYSTORE%" ^
-    --ks-key-alias smartisan ^
-    --ks-pass pass:android ^
-    --key-pass pass:android ^
+    --ks-key-alias "%KEY_ALIAS%" ^
+    --ks-pass pass:%STORE_PASS% ^
+    --key-pass pass:%KEY_PASS% ^
     --v1-signing-enabled true ^
     --v2-signing-enabled true ^
     --v3-signing-enabled true ^
@@ -562,7 +571,7 @@ if exist "%APKSIGNER%" (
 
   copy /y "%OUT_DIR%\launcher-aligned.apk" "%OUT_DIR%\launcher-presigned.apk" >nul
 
-  jarsigner -keystore "%KEYSTORE%" -storepass android -keypass android "%OUT_DIR%\launcher-presigned.apk" smartisan
+  jarsigner -keystore "%KEYSTORE%" -storepass "%STORE_PASS%" -keypass "%KEY_PASS%" "%OUT_DIR%\launcher-presigned.apk" "%KEY_ALIAS%"
   if errorlevel 1 (
     echo FAIL: jarsigner failed.
     exit /b 1
