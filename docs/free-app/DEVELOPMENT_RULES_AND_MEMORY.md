@@ -1,9 +1,7 @@
 # Smartisan Icon Hub 开发铁律与理解记忆
 
-> 说明：本文档为开发过程中的长期约束、错题本与项目理解记忆（公开同步版，本地绝对路径已脱敏为 `<工程根>` / `<发布目录>` / `<Android SDK>`）。
-
 > 用途：本文件是本项目的长期约束与「错题本」。每次改代码、出包、同步 GitHub / 文档之前先读；每犯一次新错误，立即补充到第七节。
-> 最后更新：2026-12-30（对应 App **v1.3.0 / versionCode 141**；独立图标包「Smartisan图标包·5198枚」v1.0.3 / versionCode 3）
+> 最后更新：2027-01-02（对应 App **v1.3.5 / versionCode 146**；独立图标包「Smartisan图标包·5198枚」v1.0.6 / versionCode 6）
 
 ---
 
@@ -15,7 +13,7 @@
 | --- | --- | --- | --- |
 | **App / 开源 App / 咱们的软件** | 魔改版 Smartisan Icon Hub（包名 `com.oddstep.smartisaniconhub`） | 工程 `decoded/` + `cb/`，产物 `<发布目录>/SmartisanIconHub-1.2.xx-coexist-xx.apk` | 用户点名改 App 才改 |
 | **图标包 App / 锤子图标** | App 内离线生成的图标包（包名 `com.oddstep.smartisaniconhub.iconpack`，应用名「锤子图标」） | `LocalPack.java` / `PackInstall.java` / `JK.smali` | 属于 App 功能 |
-| **「Smartisan图标包·5198枚」** | 独立超大图标包 APK（5198 枚锤子图标，源自图标仓库） | 构建目录 `/tmp/pack5198/`，产物 `<发布目录>/Smartisan-IconPack-5198-v1.0.3.apk` | 用户说「超大图标包 / 5198 枚」才改 |
+| **「Smartisan图标包·5198枚」** | 独立超大图标包 APK（5198 枚锤子图标，源自图标仓库） | 构建目录 `/tmp/pack104/`（apktool 解码自 v1.0.3），产物 `<发布目录>/Smartisan-IconPack-5198-v1.0.5.apk` | 用户说「超大图标包 / 5198 枚」才改 |
 | 第三方已安装图标包 | 手机里装的 Nova/Lawnchair 等图标包，App 读取其 `appfilter.xml` | 运行时读取，不是我们的产物 | 只读取 |
 
 **铁律 1：用户提到「图标包 / 超大图标包 / 5198 枚 / 同包名图标优先第 1 个」时，先判断是上表哪一个，不得把对独立图标包的要求直接改到 App 的匹配逻辑上。**（2026-12-29 10:50 原话被误读成改 App，导致 v1.2.29–v1.2.41 多轮「图标显示不全」争议，详见第三节。）
@@ -94,9 +92,10 @@
 
 1. 由 `/tmp/pack5198/` 构建：`AndroidManifest.xml` + `assets/appfilter.xml` + `classes.dex` + `compiled.zip`（aapt2 compile 产物，含 `values_strings.arsc.flat`）+ `res/drawable-nodpi/`（5199 张 PNG，含 `ic_launcher.png`；`nodpi` 避免桌面裁切/缩放）。
 2. `appfilter.xml` 规则：**同一基础包名的多枚图标（`xxx`、`xxx_2`、`xxx_3`…）只保留第 1 个**；为 vivo/BBK 等系统应用补充指向已有 drawable 的别名（如 `com.vivo.gallery`→`com_android_gallery3d`、`com.vivo.settings`→`com_android_settings`、`com.vivo.notes`→`com_smartisan_notes`），别名同样做同包去重。
-3. 构建命令链：改 `AndroidManifest.xml` 版本 → `aapt2 link ... compiled.zip` → `zip -q -j base.apk classes.dex` → `zipalign -f -p 4` → `apksigner sign --ks packtemplate/signing.p12 --ks-type PKCS12 --ks-key-alias iconpack --ks-pass pass:iconfree123 --key-pass pass:iconfree123`。
+3. 构建命令链：改 `AndroidManifest.xml` 版本 → `aapt2 link ... compiled.zip` → `zip -q -j base.apk classes.dex` → `zipalign -f -p 4` → `apksigner sign --ks packtemplate/signing.p12 --ks-type PKCS12 --ks-key-alias iconpack --ks-pass pass:$(cat packtemplate/keystore-password.txt) --key-pass pass:$(cat packtemplate/keystore-password.txt)`。
 4. 独立图标包签名必须是 `31454a21c351826a70447c587ee416ef1c6b3e84e68bc40556b9afa07b5a51f1`（CN=Icon Free Pack）；App 签名是 `926859d2f4569b4335c6778d40b55108dd10c9ff0f776be4db9ac90bb89c17b0`（CN=SmartisanIconFreeMod）。证书指纹不同会导致覆盖安装失败。
-5. 当前版本 v1.0.3（versionCode 3，appfilter 4797 条），旧版 v1.0.2 保留在 `<发布目录>`，不要删。
+5. 当前版本 v1.0.6（versionCode 6，appfilter 4929 条：4797 条基线 + 49 条别名 + 83 条补全应用；`com.android.contacts` 改映射到 `com_google_android_contacts`（蓝色通讯录），不再用 `com_android_contacts`（白色听筒）。旧版 v1.0.5 / v1.0.4 / v1.0.3 / v1.0.2 / 原始包保留在 `<发布目录>`，不要删。
+6. v1.0.4 构建：apktool 解码 v1.0.3 到 `/tmp/pack104`（`-s` 保留 dex），替换 `assets/appfilter.xml`、`apktool.yml` 升 `versionCode 4 / versionName 1.0.4`，`apktool b` 后 `zipalign -f -p 4`、`apksigner sign --ks packtemplate/signing.p12 --ks-type PKCS12 --ks-key-alias iconpack --ks-pass pass:$(cat packtemplate/keystore-password.txt) --key-pass pass:$(cat packtemplate/keystore-password.txt)`；重编后 PNG 压缩存储，体积约 267MB，正常可用。
 
 ---
 
@@ -251,13 +250,13 @@
 - `decoded/smali/o/JK.smali`：图标包写出（AndroidKeyStore `generated-icon-pack`）。
 - `decoded/smali/o/uj.smali`：目录查询 `a(pkg)`（含 `aliasPackage` 回退）、`d` 图标查找顺序。
 - `decoded/smali/o/c1.smali`：电话/联系人规范包名。
-- `/tmp/pack5198/`：5198 图标包构建目录；`<发布目录>/Smartisan-IconPack-5198-v1.0.3.apk` 当前产物。
+- `/tmp/pack104/`：图标包 apktool 解码/构建目录（由 v1.0.3 解码而来，当前为 v1.0.5：改 `assets/appfilter.xml`、加入 83 张补全图标与 `apktool.yml` 后重建）；`/tmp/pack5198/` 为更早的旧版解码残留；`<发布目录>/Smartisan-IconPack-5198-v1.0.5.apk` 当前产物。
 
 ---
 
 ## 十、当前版本与交付状态
 
-- App 最新：**v1.3.0（versionCode 141）** `<发布目录>/SmartisanIconHub-1.3.0-coexist-64.apk`（7,954,417 字节，签名指纹 `926859d2…`，SHA-256 `277ef1b4f2cefcdaea71f6f9858868293c912203865de02f20c15ab76591b08d`），已发布 GitHub Release v1.3.0 并同步 `update.json`、README、`docs/free-app/*`、开发铁律文档与开发数据仓库。
+- App 最新：**v1.3.1（versionCode 142）** `<发布目录>/SmartisanIconHub-1.3.1-coexist-65.apk`（7,933,937 字节，签名指纹 `926859d2…`，SHA-256 `c4c47cf6adaca95a94bc7848ec8b280a4bb9d17e9bb4bef613e5312343b3e173`），未同步 GitHub；上一发布版 v1.3.0(141) `<发布目录>/SmartisanIconHub-1.3.0-coexist-64.apk` 仍保留。
 - 服务器安全事件：2026-12-30 服务器被盗版团伙钻漏洞，频繁传输数据并上传大量脏数据干扰服务器，目前服务器已关闭并部署安全措施，预计 **2027-01-28 之后**恢复；仅影响在线功能（在线图标库/在线作品、投稿与排行、适配申请、云端日志上传），本地功能不受影响。README 与 `docs/free-app/README.md` 开头已加服务公告。
 - v1.2.55–v1.2.63 修复要点：图标包索引与应用匹配磁盘缓存、头像裁剪/刷新、校验与启动稳定性、统一大小全量 512×512、保留源图原始分辨率、候选名称/包名/本地优先排序、首点不生效、安装后打包页状态刷新、历史生成包/临时目录自动清理（见第 32–40 条）。
   - v1.2.49 修复 v1.2.48 启动 VerifyError：`ON.p` 中 `:cond_c_clear` 用 `const/16 v20, 0x0` 让 v20 与 String 合并成 Object，改为 `const-string v9, ""; move-object/from16 v20, v9`（仍为 String，语义等价于无自定义 l）。教训：构造器/方法参数寄存器的 null 分支用 `const-string ""` 或 `move-object` 从已知 String 寄存器取，避免 `const/16` 影响引用类型推断。
@@ -269,7 +268,7 @@
   - v1.2.45 ①图标包只打已更换的非默认图标、原样拷贝不裁切不填充；②「图标包（直接读取）」→「关联本地图标包」、「我的图标包」→「打包图标包」并合并进图标共创卡片置于「我的投稿」上方；③候选按「同包名/同名称 → 渠道服包名 → 弱关联」排序；④详情页/缩略图本地缓存直接解码，不再等待网络。
   - v1.2.46 修复 v1.2.45 在 `id.i` 插入「打包图标包」行时覆盖 `v0`/`v15` 导致的 NPE（`boolean o.id.j on a null object reference`）。
   - v1.2.47：①应用页选题后不再整表刷新（`IconPick.selectStyle/applyMatchIcon/restoreOriginalIcon` 改走 `syncAfterIconChange`，仅同步图标包状态，不再 `ON.l()` 全量重扫）；②本地图标包搜索支持拼音（全拼/首字母）并按相关度排序、移除图标包自身名称匹配（修搜 `icon` 返回整包噪声）；③手动关联新图标后实时离开未适配列表（`ON.p` 新 WM `i=true`，`WM.g()` 把 `l` 自定义图标且非 `m` 视为已适配）；④弹窗标题容器加 24dp/12dp 内边距并去掉固定 48dp 高度（原版母版即无处理，长标题贴边换行压分割线）；⑤「打包图标包」行点击由误用的 `sL(0x1c)` 改为 `IconPick$PackClick`（`ub.i` 注入 `navIconPack` → `dD.l("icon_pack")`），恢复进入二级页面。
-- 独立图标包：**「Smartisan图标包·5198枚」v1.0.3（versionCode 3）** `<发布目录>/Smartisan-IconPack-5198-v1.0.3.apk`，签名指纹 `31454a21…`，appfilter 4797 条（同基础包名首图标优先 + 别名补全）。
+- 独立图标包：**「Smartisan图标包·5198枚」v1.0.6（versionCode 6）** `<发布目录>/Smartisan-IconPack-5198-v1.0.6.apk`（270,505,458 字节，sha256 `180b6d2e0781b7374c8058e57c1c35c8421aa1bcb334709fe0a26471c2f3c517`），签名指纹 `31454a21…`，appfilter 4929 条（`com.android.contacts`→`com_google_android_contacts` 蓝色通讯录；其余同 v1.0.5）。
 - GitHub Release / 文档：**已同步至 v1.3.0**（2026-12-30 发布，含 v1.2.37–v1.3.0 累积更新日志、`update.json`、`docs/free-app/CHANGELOG.md`、`docs/free-app/DEVELOPMENT_RULES_AND_MEMORY.md`、开发数据展示仓库）。
 - 会话连续性：长会话易遗忘，关键结论必须回写本文件；有疑问先读本文件再动手。
 
@@ -446,3 +445,98 @@
       - 在线功能：后端、在线图标库、云端互动、日志上传等全部标注「当前暂停，预计 2027-01-28 之后恢复」；删除公开文档中的本地开发目录 `cb/iconhub_new/` 路径；签名覆盖版本由 1.2.19~1.2.35 更正为 1.2.19~1.3.0。
       - 日志与检查更新：日志说明更新为逐图标打包/烘焙/点击/缓存纠正日志、`[Storage]` 占用日志、4MB 滚动保留 7 份、导出无上限；检查更新说明补充 update.json 四镜像兜底。
     - 仅文档更新，不改 APK（仍为 v1.3.0 / versionCode 141）；同步 GitHub main 并移动 v1.3.0 tag，Release 正文的累积更新日志无需改动。
+
+43. **独立图标包「Smartisan图标包·5198枚」v1.0.4 关联修复（2027-01-01）**
+    - 背景：用户重申原话要求改的是这个独立图标包（不是 App）：很多本地应用（设置、文件管理等系统 App 及很多第三方软件）无法关联到图标包里的图标；且同包名有多枚图标时应优先第 1 个。
+    - 根因：v1.0.3 的 appfilter 虽有 4797 条，但 100% 是 `ComponentInfo{pkg/pkg}`，activity 与包名不同的应用在严格按组件匹配的桌面上匹配不到；同时用户实机 295 个已选图标应用中有 132 个包名不在图标库里（系统别名缺失、改版/渠道包、新版第三方应用）。
+    - 修复（不新增图标、仍 5198 枚、label 不变）：
+      - 保留 v1.0.3 的 4797 条基线（同基础包名只留第 1 个图标：如 QQ 用 `com_tencent_mobileqq`、微博用 `com_sina_weibo`、支付宝用 `com_eg_android_alipaygphone`）；
+      - 新增 49 条别名映射到 5198 现有图标：vivo/Android 文件管理（`com.android.filemanager`→`cn_nubia_myfile`）、指南针→coloros compass、钱包→mipay wallet、健康→heytap health、i管家→nubia security、Tips→oplus tips、翻译→coloros translate、扫码→flyme scanner、智慧家居→huawei smarthome、遥控→candl athena/锤子万能遥控、三星扫描→camera；锤子便签·改、一步→sidebar、复古时钟/音乐/天气→smartisanos 时钟/音乐/天气、锤子音乐；粉笔招教/搜题、PixEz/Pixivic、第五人格渠道、UU远程、小条、应用分享、纪念碑谷1/2、EhViewer、Fungus、主题商店、Canva、笔趣阁×2、酷狗概念版、迅雷浏览器、Clash Meta、MoboPlayer、小鸡模拟器、悟饭、ZArchiver Pro、MT管理器 Canary、百度网盘下载、翻页时钟、健身等；其中约 28 条经 24×24 感知哈希确认与用户所选图标同图（dist<0.006）。
+      - 用用户上传的 `com.smartisan.iconhub.generated-24.apk`（295 个实机应用 appfilter）提取真实 `pkg/activity`：212 个已映射应用改为真实组件（`com.android.settings/com.android.settings.Settings`、`com.android.filemanager/com.android.filemanager.FileManagerActivity`、`com.tencent.mobileqq/com.tencent.mobileqq.activity.SplashActivity`、`com.tencent.mm/com.tencent.mm.ui.LauncherUI` 等），其余 4634 条保留 `pkg/pkg` 供桌面包名兜底；无重复包名，所有 drawable 均存在。
+      - 覆盖用户 295 个已选图标应用中的 212 个；剩余 83 个在 5198 图标库中确实没有对应图标（如即梦AI、智谱清言、QooApp、Steam++、当贝市场、孔夫子、联通云盘、WorkBuddy、Trae、vivo空间等系统组件），未强行错配。
+    - 版本 v1.0.4 / versionCode 4，产物 `<发布目录>/Smartisan-IconPack-5198-v1.0.4.apk`（267,412,847 字节，sha256 `1894230888299464ad0530c651c05314a2d05d3f31a03a147c0dfa0d732c839f`），签名 `31454a21...`（CN=Icon Free Pack）、`zipalign -p` 通过；v1.0.3/v1.0.2/原始包保留。未改 App、未同步 GitHub（未获命令）。
+
+44. **独立图标包「Smartisan图标包·5198枚」v1.0.5：补全 295 个实机应用，避免未适配图标被裁切/套圆角背景（2027-01-01）**
+    - 现象：用户反馈“没有适配图标、使用默认图标的应用，被裁切或加了圆角矩形背景”，要求原样显示。
+    - 根因：v1.0.4 已给 49 个系统/品牌别名，但用户实机已选图标的 295 个应用中仍有 83 个在 5198 图标库中无图标；这些包不在 appfilter 里，桌面把它们当“未适配默认图标”，按自身规则裁切/套圆角底。要避免，必须在图标包里显式映射这些包并提供图标。
+    - 修复（v1.0.5）：从用户上传的 `com.smartisan.iconhub.generated-24.apk` 取出这 83 个应用的已选图标 PNG（192×192，多数为官方样式），按 `ic_<包名>_<hash>` 放进 `res/drawable-nodpi/`，并在 `assets/appfilter.xml` 用真实 `pkg/activity` 组件映射到该 drawable；appfilter 由 4846 → 4929 条，drawable 5199 → 5282（5198 基础 + 83 补全 + ic_launcher），覆盖用户 295/295 个已选图标应用；仍保留同基础包名首图标优先；label 仍为「Smartisan 图标包 · 5198 枚」（未改名，基础 5198 + 83 补全）。
+    - 版本 v1.0.5 / versionCode 5，产物 `<发布目录>/Smartisan-IconPack-5198-v1.0.5.apk`（270,505,458 字节，sha256 `c93a5714b09becfc89377f3527c4402dc0b834e5ab8993e87449965e66985e16`），签名 `31454a21...`、`zipalign -p` 通过；无重复包名、所有 drawable 存在。构建仍用 apktool 解码目录 `/tmp/pack104` → 改 appfilter/加 PNG/`apktool.yml` 升 5/1.0.5 → `apktool b`（约 14 分钟）→ zipalign → apksigner。
+    - 边界：不在用户 295 个已选图标列表内、且 5198 基线也没有的其他安装应用，仍会被当未适配；如用户反馈具体包名，再按其原图标补 entry。未改 App、未同步 GitHub。
+
+45. **App v1.3.1：联系人文案/候选清理、图库选图标改用当前应用、打包进度显示；5198 包 v1.0.6 修正联系人图标（2027-01-02）**
+    - 用户反馈（日志 `run-20270101.log`，App v1.3.0）：
+      1) 联系人页仍有 5 款样式，4 款是听筒图标（`com.android.contacts` 在本地图标包里被映射成听筒）；
+      2) 本地图标包图库搜索“联系人”只出几个；
+      3) 在联系人详情里打开本地图标包搜索并点图标，结果日志 `[Action] 设为图标 app=top.eqgse.izjrku icon=local-cbcc40e4c5e24bd6 name=联系人`——竟关联到 91短视频；
+      4) 打包页只显示静态“正在生成本地图标包…/生成中…”，无进度。
+    - 根因：
+      - 联系人：5198 包 `com.android.contacts` 映射的 `com_android_contacts.png` 本身是白色听筒；其他本机图标包也把 vivo 的“电话与联系人”映射成听筒；`isPhoneLikeEntry` 先判 `联系人` 再判 `电话`，导致“电话与联系人”漏过；图库搜索只按名称/包名/拼音，不按包名反查中文名；seed `search-index.json` 里 htc/jbapps 联系人无“联系人”词。
+      - 91短视频：`IconPick.applyMatchIcon` / `restoreOriginalIcon` 用静态 `matchWm`（上次由 91短视频 23:42 设置），而原生联系人详情页只通过 `buildStyles` 更新了 `curPkg/curAct`，`matchWm` 仍是旧应用。
+      - 进度：`LocalPack.generate0` 未更新状态流 `HK.c`（母版 NK 原来有“正在烘焙投影并准备图标 1 / 302”写法）。
+    - 修复（App v1.3.1 / versionCode 142）：
+      - `IconPick`：新增 `findWmByPkg`、`currentTarget`、`bindMatchToTarget`；`applyMatchIcon`/`restoreOriginalIcon` 优先用 `curPkg/curAct`，找不到 WM 时重建 WM 并写回 `matchWm/matchLabel`，日志记录 `from=curPkg/matchWm` + `act`；`buildStyles` 对联系人注入 seed 目录 6 个通讯录图标（com_google_android_contacts、com_smartisan_contacts、com_htc_contacts、com_jbapps_contact、com_jbapps_contactpro、com_sonyericsson_android_socialphonebook）。
+      - `PackStore`：`forPackage` 对联系人不再并入本地图标包条目（改用目录 + 当前选用）；`isPhoneLikeEntry` 改为先判电话词/拨号包名（“电话与联系人”也算电话）；`scoreEntry` 增加“包名→中文应用名/标签”匹配（`IconPick.isContactsPkg→联系人` 或 `catalogLabel/labelOf`）；`search` 对联系人查询过滤电话类条目。
+      - seed `assets/seed/icons/search-index.json`：给 6 个 contacts 图标补充“联系人/通讯录/Contacts/contact/lianxiren/lxr/tongxunlu/txl”词与 names/keywords。
+      - `LocalPack`：新增 `publishProgress(YK,String)` 用 `qm0.k` CAS 更新 `HK.c`；逐图标发“正在烘焙图标(i/N)”（未开统一大小发“正在处理图标(i/N)”），开始时 `(0/N)`，打包前发“正在打包图标包(1/1)”；UI 原本就渲染 `HK.c`，未改 UI smali。
+      - 独立包 v1.0.6：`/tmp/pack104/assets/appfilter.xml` 将 `com.android.contacts/com.android.dialer.TwelveKeyDialer` 的 drawable 从 `com_android_contacts` 改为 `com_google_android_contacts`（蓝色通讯录），versionCode 6 / 1.0.6；重编→zipalign→apksigner，签名仍 `31454a21...`。
+    - 产物与校验：
+      - App `<发布目录>/SmartisanIconHub-1.3.1-coexist-65.apk`（7,933,937 字节，sha256 `c4c47cf6adaca95a94bc7848ec8b280a4bb9d17e9bb4bef613e5312343b3e173`，签名 `926859d2...`、zipalign -p 通过）；反汇编确认 `currentTarget/bindMatchToTarget/publishProgress/正在打包图标包` 与搜索词已进包。
+      - 独立包 `<发布目录>/Smartisan-IconPack-5198-v1.0.6.apk`（270,505,458 字节，sha256 `180b6d2e0781b7374c8058e57c1c35c8421aa1bcb334709fe0a26471c2f3c517`），appfilter 4929 条、`com.android.contacts` 已指向 `com_google_android_contacts`。
+      - 未同步 GitHub（未获命令）。
+
+46. **App v1.3.2：彻底禁止图标包变化时自动清空手动选择（2027-01-02）**
+    - 用户暴怒反馈（铁律 4 第 N 次重申）：只要在软件里手动选过图标（原版样式或第三方图标包样式），以后重新关联图标包、手机端换图标包、任何操作都不能改变这个选择，除非用户手动改；但应用一直在“自动给我换图标”，把之前选好的全部换掉。
+    - 日志证据（`run-20270102.log`，App v1.3.1，pid 17212）：00:30:54-57 用户在关联图标包页变更图标包后，连续出现两条破坏性日志——`[PackState] 图标包选择已变化：清空旧的应用图标选择，准备重新匹配`（`onPacksChanged`）与 `[PackState] 检测到手机图标包变化（6 个），已重置应用图标匹配`（`syncInstalledPacks`）；随后 00:31:03 起 `top.eqgse.izjrku` 的 current 从手动选的 `local-cbcc40e4c5e24bd6` 变成自动匹配的 `local-78fffb083cd72f28`，用户被迫逐个重选（com.alibaba.wireless / com.alicloud.databox / com.smartisanos.notes×2 / com.smartisan.notes / com.dianping.v1）。
+    - 根因：`IconPick.clearSelectionPrefs()` 会 `clear()` 三个 prefs：`app_default_icon_prefs`（手动选择主存储，ON.p 写入、扫描时经 c1.q0 恢复 l/m）、`iconhub_custom_picks_v1`（`remember()` 手动选用记录，扫描时经 `withRemembered` 恢复 l）、`iconhub_match_ctx_v3`（瞬态匹配上下文）。它被两处调用：① `onPacksChanged()`（关联图标包页 PackPickerActivity$5$1 变更图标包时）；② `syncInstalledPacks()`（手机已装图标包列表/更新时间签名变化时，refreshApps/syncAfterIconChange 都会调用）——任何图标包安装/更新/启用变化都会把手动选择全部清空，再重扫后按新包自动匹配，桌面图标随之被换。
+    - 修复（App v1.3.2 / versionCode 143）：
+      - `clearSelectionPrefs()` 只保留清瞬态 `iconhub_match_ctx_v3` 与内存 match 状态；**绝不清** `app_default_icon_prefs` 与 `iconhub_custom_picks_v1`，方法注释写明铁律。
+      - `onPacksChanged()` 不再清选择：只 `PackStore.invalidate()` + `refreshApps()`，日志改为「图标包选择已变化：重新匹配，手动选用的图标保持不变」。
+      - `syncInstalledPacks()` 变化时只 `PackStore.invalidate()` + 重新匹配，日志改为「检测到手机图标包变化（N 个），已重新匹配，手动选用的图标保持不变（保留 X 条手动选择）」并计数 `iconhub_custom_picks_v1` 条目数便于验证。
+      - 图标包变化后重扫仍会重算 e/k（自动匹配跟随新包），但 l/m 经 `withRemembered` 与 saved 偏好原样恢复，resolve 顺序 l→e→k 保证手动选择永远优先；`app_default_icon_prefs` 字符串已从 IconPick.smali 消失（grep=0），旧两条清空日志串也已消失。
+    - 版本 v1.3.2 / versionCode 143；产物 `<发布目录>/SmartisanIconHub-1.3.2-coexist-66.apk`（7,933,937 字节，sha256 `7a25fc45a2f48eef422d7179e1f6d848b2174f31f8f88f921543688c6ee9d94f`），签名 `926859d2...`、`zipalign -p` 通过；反汇编复核 `clearSelectionPrefs` 仅引用 `iconhub_match_ctx_v3`、`app_default_icon_prefs` 在 IconPick.smali 出现 0 次、新旧日志串符合预期。v1.3.1/v1.3.0 保留。未改独立图标包；未同步 GitHub（未获命令）。
+
+47. **App v1.3.3：搜「电话」、自动匹配同包名优先、隐藏样式、来源徽章、关于页版本号/间距（2027-01-02）**
+    - 用户反馈（日志 `run-20270102.log` 00:50-01:05，App v1.3.1）：
+      1) vivo「电话与联系人」（com.android.contacts）在应用列表搜索「电话」搜不到——应用列表里它的名字被 `matchLabelFor` 改成了「联系人」；
+      2) 应用页候选样式第 1 个是别的应用的图标（蛋蛋模拟器候选第 1 是 com.xiaoji.egggame「小鸡模拟器」、火星搜题候选第 1 是粉笔 servant 图标），自动匹配也不选同包名的；日志确认候选第 1 位=「当前选用」注入（手动改选后新选择跳到第 1 位），真正问题是自动匹配（c1.R→uj.a）挑错了图标；
+      3) 91短视频候选里多出一枚蓝色联系人头像占位图（经查 5198 包 appfilter 无 top.eqgse 条目，来源是手机上第三方图标包对 91短视频 的错误映射），用户要求能手动隐藏样式；
+      4) 图标详情页对第三方图标包图标显示「Smartisan 官方来源」「已发布」徽章（Pq.p 默认返回 OFFICIAL）；
+      5) 关于页版本号显示 1.2.25 且与上下间距不等（Q5 硬编码 + 24dp 卡片间距）。
+    - 修复（App v1.3.3 / versionCode 144）：
+      - 搜索/名称：`matchLabelFor` 对 com.android.contacts 把「电话/拨号/联系人/电话与联系人」统一显示为「电话与联系人」（vivo 实际名称），搜「电话」「联系人」都能命中。
+      - 自动匹配同包名优先：`uj.a` 末尾新增 `IconPick.sortCandidates(list, pkg, null)`（所有 uj.a 消费方——自动匹配 c1.R、候选页——都拿到同包名优先的顺序）；`relevanceRank` 增加借用图标降级：候选的包名列表除目标包外还绑着其他应用的（如 5198 里 souti→servant 共享条目）降为 rank 3，只绑当前应用的图标 rank 0。
+      - 隐藏样式（新功能）：新增 `iconhub_blocked_styles_v1` 存储 + `blockStyle/blockedStyles/filterBlocked/filterBlockedUj`；点「使用原图标/恢复默认」时（`resolveCustomId` original 分支与 `restoreOriginalIcon`）清除该应用手动图标记录（`forget`）并把当前样式（l/remembered/e/k）拉黑；`uj.a` 末尾与 `buildStyles` 过滤被隐藏样式（当前选用除外），自动匹配也不会再选中它们；日志 `[Style] 已隐藏样式 app=… id=… 已隐藏=N`。误点的 custom 与第三方图标包占位图都可通过「使用原图标/恢复默认」隐藏；想恢复可从图标包图库搜索重新设为默认。
+      - 来源徽章：`UJ` 枚举新增 LOCAL(2)「图标包来源」；`Pq.p` 对 sourceId 以 `local-` 开头的条目返回 LOCAL；详情页状态药丸（hE.i）对 AH.j==LOCAL 显示新资源 `icon_detail_status_local`「本地图标包」（0x7f0a03c7，绿青色），不再显示「Smartisan 官方来源」「已发布」。
+      - 版本号：关于页 Q5「1.2.25」→「1.3.2」为字符串硬编码（本次一并改为 1.3.2 与 versionCode 语义对齐——注意 Q5 显示的是 About 页自有字符串，升版时需同步改 Q5/D9/Ji/si 四处）；间距：版本文字与卡片间距 0x18(24dp)→0x12(18dp)，与标题→版本间距一致；D9 User-Agent、Ji X-App-Version(96→143)、si 崩溃报告(1.2.25 (102)→1.3.2 (143)) 同步更新。
+      - 5198 包无需改动：蓝色头像不来自 5198（无该条目），不改 v1.0.6。
+    - 产物 `<发布目录>/SmartisanIconHub-1.3.3-coexist-67.apk`（7,933,937 字节，sha256 `fc2675ca0cc81bfda54bff6dfcc0cb4d9393ebfd6d43f6007080992fcd03e5fa`），签名 `926859d2...`、`zipalign -p` 通过；反汇编复核 uj.a 排序+过滤、UJ LOCAL、Pq/hE 徽章分支、Q5/D9/Ji/si 版本串、IconPick 隐藏样式与手动保留逻辑全部在包内。未同步 GitHub（未获命令）。
+
+48. **App v1.3.4：修复 v1.3.3 的"图库暂未同步"永不恢复 + 关于页版本号实时读取 + 间距校正（2027-01-02）**
+    - 用户反馈（日志 `run-20270102.log` 02:00 会话，App v1.3.3）：1) 关于页仍显示 1.3.2（v1.3.3 把 Q5 硬编码改成 1.3.2，升版后又不一致），要求实时读取；2) 更新后大量应用"图库暂未同步"且不再自愈，123云盘详情页退化为「未适配应用」页、看不到可选图标样式；3) 本地图标包图标的详情页仍显示「已发布」徽章（v1.3.3 徽章修复未生效）；4) 版本文字与上下间距仍不相等。
+    - 根因：
+      1) **状态污染循环（主因）**：升级后应用列表签名变化（matchLabelFor 改名「电话与联系人」导致 appsSig 变化）触发全量重匹配；两个扫描线程竞速——无目录线程（catalogSig=none）把内存状态的 e/k 全部置 null 并提交，覆盖了带目录线程的好状态；随后 `AppCache.reconcileLiveSelections` 把内存的空 e/k「纠正」进缓存返回值（日志 `已用内存最新选择纠正=469`），后续扫描缓存命中复用被污染列表，形成"内存 null → 污染缓存 → 命中复用 → 一直 null"的死循环，不再自愈。
+      2) uj.a 被插入 sortCandidates/filterBlockedUj 后出现 base=6→1 的退化（91短视频/阿里巴巴候选从 6 条变 1 条），与污染叠加导致详情页候选为空；插入点行为未完全探明，回滚恢复 v1.3.1 已知良好行为。
+      3) 徽章：LP.j 传给 Pq.p 的 p0=wj.a()（sourceId），v1.3.3 只检查了 p1，local- 前缀未命中，LOCAL 分支不生效。
+      4) 间距：Gr0.b 的 J 参数是 TextUnit（Lu0.e 打包字号），不是 padding；真实间距是修饰符 padding——标题 12dp、卡片 24dp（v1.3.3 改 18dp 仍不等）。
+    - 修复（App v1.3.4 / versionCode 145）：
+      - `AppCache.reconcileLiveSelections` 只纠正 l/m（用户手动选择），**绝不同步 e/k/i**（注释写明 v1.3.3 事故根因）；缓存文件从未被写坏（污染只发生在返回列表），所以装上 v1.3.4 后下一次扫描缓存命中即返回完好 e/k 并提交状态，自动恢复同步。
+      - 回滚 `uj.a` 末尾的 sortCandidates/filterBlockedUj 两处插入（smali 恢复 v1.3.1 原样）；同包名优先展示仍由 buildStyles 末尾的 sortCandidates 承担；隐藏样式过滤仍在 buildStyles（带当前选用豁免）。
+      - 关于页版本号实时化：IconPick 新增 `appVersion()`（PackageManager 读取 versionName，异常回退 "1.3.4"），Q5 版本 Text 由硬编码 const-string 改为 `invoke-static {}, Lo/IconPick;->appVersion()`；以后升版关于页自动跟随。D9 UA / Ji X-App-Version / si 崩溃报告同步 1.3.4 / 145。
+      - 间距：卡片容器 padding 18dp→**12dp**，与标题的 12dp padding 一致，版本文字上下间距相等（Gr0.b 的 18/12 是字号，勿再误改）。
+      - 徽章：`Pq.p` 先查 p0 再查 p1 的 `local-` 前缀，LOCAL「图标包来源」与 hE 的「本地图标包」药丸对本地图标包图标生效。
+    - 教训（新增铁律）：**AppCache.reconcile 只允许同步用户手动选择字段（l/m），任何情况下不得把内存 e/k/i 写入缓存返回值**；uj.a 是目录核心汇聚点，禁止在其尾部插入无 try-catch 保护的辅助调用，改动必须先在本地验证 base/total 日志不退化。
+    - 产物 `<发布目录>/SmartisanIconHub-1.3.4-coexist-68.apk`（7,933,937 字节，sha256 `0d97e93d5ad1fca219df6b455c39f0eb5e56f8010f5880e443770c289c401a4a`），签名 `926859d2...`、`zipalign -p` 通过；反汇编复核 uj.a 已回滚、reconcile 仅 l/m、Q5 动态版本+12dp、Pq p0/p1 双查、uw/D9/Ji/si=1.3.4/145 全部在包内。未同步 GitHub（未获命令）。
+
+49. **App v1.3.5：缓存自愈（暂无适配资源）、关于页间距像素级校准、「已发布」→「已收录」（2027-01-02）**
+    - 用户反馈（截图 02:31-02:33，App v1.3.4）：1) 关于页「版本 1.3.4」与上方文字、下方卡片间距仍不相等；2) 应用列表大量应用显示「暂无适配资源」（123云盘/1Password/4K Video Downloader/51浏览器/爱发电等），但点「请求适配」提示「在线图库已存在此应用图标（共 5 款样式）」，前往图库能看到全部候选——目录与图标包数据都是好的，只有状态层 e/k 是 null；3) 本地图标包图标详情页仍显示绿色「已发布」药丸（「图标包来源」徽章与「资源状态=本地图标包」已生效）。
+    - 根因：
+      1) **缓存文件在 v1.3.3 会话被写坏**：02:04 用户点击后 saveStateFromC 把当时内存里的污染状态（e/k=null）落盘；v1.3.4 的 reconcile 修复只阻止继续污染，但缓存命中的仍是坏数据（02:30:55 缓存命中且无纠正日志）→ 大量应用「暂无适配资源」。
+      2) 间距：像素测量（1000354692.jpg，密度≈2.75）——标题底 800px、版本文字 820-848px、卡片顶 894px → gap1=20px≈7dp，gap2=46px≈17dp，差约 9-10dp；此前改卡片 padding 的模型有误（gap2 含卡片自身约 4.7dp 额外间距），改为给版本文字单独加顶部 padding 精确补齐差值。
+      3) 「已发布」药丸来自 wL.PUBLISHED（hE.i 的 AH.k 分支），AH.j 链路（Pq.p→LP.j:18812）在该详情页构建路径未覆盖 LOCAL；不再追链路，直接改资源文案。
+    - 修复（App v1.3.5 / versionCode 146）：
+      - **缓存自愈**：AppCache.VER 4→5（v5 注明 v1.3.3 污染事故），首次扫描对旧缓存全部 MISS → 全量重算（带目录+图标包）→ e/k 恢复 →「暂无适配资源」消失；手动选择存于 prefs（app_default_icon_prefs / iconhub_custom_picks_v1），重算后经 withRemembered/saved 恢复，不受影响。
+      - **间距**：版本 Text 的 modifier 由 null 改为 `a.r(Modifier, 0f, 9f, 0f, 0f)`（top=9dp，PaddingElement 参数序 start/top/end/bottom），gap1 20px+25px≈45px ≈ gap2 46px，两侧几乎完全相等；卡片与标题 padding 保持 12dp 不再乱动。
+      - **药丸文案**：资源 `icon_detail_status_published`「已发布」→「已收录」（hE/tE 引用处同改）；语义中性，不再对本地资源谎称发布。
+      - 版本 1.3.5 / 146：uw/D9/Ji/si/appVersion fallback 同步。
+    - 教训：改间距必须先像素级测量（密度≈2.75，卡片 inset 39px）；缓存版本号升版是污染类事故的标准自愈手段（代价：首次扫描全量重算几秒）。
+    - 产物 `<发布目录>/SmartisanIconHub-1.3.5-coexist-69.apk`（7,933,937 字节，sha256 `a1a5885f3f44598e2d21cefc42e7dd0dabeb62af9f267e3cb9624aec907ed07f`），签名 `926859d2...`、`zipalign -p` 通过；反汇编复核 VER=0x5、Q5 4815-4821 padding 注入、已收录文案、1.3.5/146 全部在包内。未同步 GitHub（未获命令）。
